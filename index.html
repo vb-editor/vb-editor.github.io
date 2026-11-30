@@ -253,6 +253,8 @@ h1 .thin{font-weight:300;font-stretch:80%;font-style:italic;color:#aab2c5}
 .copy{font:inherit;font-size:13px;cursor:pointer;padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(0,0,0,.2);color:var(--white)}
 .copy.ok{background:var(--mint);color:#04261b;border-color:var(--mint)}
 
+.disclaimer{max-width:72ch;margin:18px auto 0;text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
 /* FOOTER */
 footer{position:relative;overflow:hidden;border-top:1px solid var(--line);padding-top:48px}
 .f-logo img{width:170px;height:auto}
@@ -465,7 +467,7 @@ html.lock{overflow:hidden}
       <div class="wrap narrow proc-grid">
         <div class="proc-left">
           <h2 class="h2">How we'll work <span class="grad">together</span></h2>
-          <p>A simple flow, from your raw recording to a video that's ready to post. Keep scrolling to go through each step.</p>
+          <p>Your content, our edit. A partnership built to turn ideas into videos that communicate.</p>
           <div class="dots" id="dots"></div>
         </div>
         <div class="stack" id="stack"></div>
@@ -483,6 +485,7 @@ html.lock{overflow:hidden}
         <a href="#contact" class="btn btn-main btn-grad magnetic" id="ctaBtn"><span>Get in touch</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         <div class="mail"><code id="mailTxt">vbeditor.contact@gmail.com</code><button type="button" class="copy" id="copyBtn">Copy email</button></div>
       </div>
+      <p class="disclaimer">Our service covers exclusively the editing and post-production of the materials provided by the client. We are not responsible for creating, planning, directing, recording or capturing the content.</p>
     </div>
   </section>
 </main>
@@ -590,12 +593,13 @@ const TRIALS = {
 };
 
 const STEPS = [
-  ["Discovery call","We talk about your channel, audience and goals. I study your references and the style that already works for you."],
-  ["Send the footage","You upload the raw recording to a shared folder, with notes, links and any b-roll or assets you want included."],
-  ["First cut","I trim the pauses and mistakes, tighten the pacing and build the story. First version in 48 to 72 hours."],
-  ["Polish","Captions, zooms, b-roll, motion graphics, sound design and music, all to make complex topics easy to follow."],
-  ["Review","You leave time-stamped comments and I apply the changes. Two review rounds are included."],
-  ["Delivery","Final export for YouTube, plus short clips cut from the long video for Shorts, Reels and TikTok."],
+  ["Briefing & alignment","It all starts with a conversation! We go over your needs, references, preferred editing style, visual identity and goals for your content. No mandatory meetings: we align everything in a practical, straightforward way."],
+  ["Sending the materials","Once the ideas are aligned, you send the original files, scripts, references and any other materials needed to kick off the project."],
+  ["Trial edit","Time to turn ideas into practice. We create a test edit to validate the style, pacing, visual language and identity that will be used in your content."],
+  ["Proposal & agreement","With the direction approved, we define pricing, delivery volume, deadlines and working terms. Everything aligned so our partnership starts with clarity."],
+  ["Welcome aboard!","You now have a new editor! We make the partnership official and set up how we communicate, share materials and track deliveries."],
+  ["Planning & production","We build a custom schedule with dates, deadlines, content and planned deliveries. With everything organized, editing begins, following the agreed plan."],
+  ["Delivery & final tweaks","You receive the material to review. If needed, we make the revisions agreed on at the start. Once approved, you get the final files, ready to publish!"],
 ];
 /* ===================================================== */
 
