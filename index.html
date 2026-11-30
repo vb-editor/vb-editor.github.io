@@ -354,10 +354,6 @@ html.lock{overflow:hidden}
   .sticker{left:0}
   .proc-left p{display:none}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
-}
 </style>
 
 <div class="grain" aria-hidden="true"></div>
@@ -614,7 +610,7 @@ const STEPS = [
 /* ===================================================== */
 
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = false; // animations are part of the design: keep them even when the OS has 'animations off'
   const pad = n => String(n).padStart(2,'0');
   const tc = s => `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(Math.floor(s)%60)}:${pad(Math.floor((s%1)*24))}`;
   const ytId = u => { if(!u) return ""; const m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m?m[1]:(/^[\w-]{11}$/.test(u)?u:""); };
@@ -760,20 +756,60 @@ const STEPS = [
     dots.insertAdjacentHTML('beforeend','<i></i>');
   });
   const notes=[...stack.children], dotEls=[...dots.children];
-  /* Scroll only picks the step; the stack springs to it, so it never rests between two cards. */
+  /* One wheel notch / swipe = one step. While the section is pinned, gestures move the
+     stack a single card and the page jumps (invisibly, it's sticky) to that step's scroll spot.
+     The stack itself springs to the new card. At the ends, scrolling continues normally. */
   const whenEls=notes.map(n=>n.querySelector('.when'));
-  const stackStill=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let stTarget=0, stCur=0, stVel=0, stNudge=0, stActive=-1, stRaf=0, stLast=0;
-  function stRead(){
-    const r=proc.getBoundingClientRect(), total=r.height-innerHeight;
-    const p=Math.min(1,Math.max(0,-r.top/total))*(STEPS.length-1);
-    // hysteresis: switch only once you're clearly past the midpoint
-    if(p>stTarget+.55) stTarget=Math.min(STEPS.length-1,Math.round(p));
-    else if(p<stTarget-.55) stTarget=Math.max(0,Math.round(p));
-    stNudge=Math.max(-.5,Math.min(.5,p-stTarget))*.12; // small rubber-band feel while scrolling
-    if(stTarget!==stActive) stSet(stTarget);
-    if(stackStill){ stCur=stTarget; stDraw(); } else if(!stRaf){ stLast=performance.now(); stRaf=requestAnimationFrame(stTick); }
+  const stackStill=false;
+  const N=STEPS.length;
+  let stTarget=0, stCur=0, stVel=0, stActive=-1, stRaf=0, stLast=0, stLock=0, stWheelT=0, stTouchY=null, stTouchUsed=false, stJumping=false;
+  const stTop=()=>proc.getBoundingClientRect().top+scrollY;
+  const stTotal=()=>proc.offsetHeight-innerHeight;
+  const stY=i=>Math.round(stTop()+stTotal()*i/(N-1));
+  const stPinned=()=>{ const y=scrollY, t=stTop(); return y>=t-2 && y<=t+stTotal()+2; };
+  function stGo(i){
+    stTarget=Math.max(0,Math.min(N-1,i));
+    stJumping=true; scrollTo({top:stY(stTarget),behavior:'instant'});
+    requestAnimationFrame(()=>{ stJumping=false; });
+    stSet(stTarget); stKick();
   }
+  function stKick(){
+    if(stackStill){ stCur=stTarget; stDraw(); return; }
+    if(!stRaf){ stLast=performance.now(); stRaf=requestAnimationFrame(stTick); }
+  }
+  // scrollbar drag, keyboard, nav links: follow the nearest step
+  function stRead(){
+    if(stJumping) return;
+    const r=proc.getBoundingClientRect(), total=r.height-innerHeight;
+    const p=Math.min(1,Math.max(0,-r.top/total))*(N-1);
+    const t=Math.round(p);
+    if(t!==stTarget){ stTarget=t; stSet(t); stKick(); }
+  }
+  // which way a gesture goes, and whether the stack should take it
+  function stWants(dir){
+    if(!stPinned()) return false;
+    return dir>0 ? stTarget<N-1 : stTarget>0;
+  }
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)) return;
+    const dir=Math.sign(e.deltaY); if(!dir) return;
+    if(!stWants(dir)) return;
+    e.preventDefault();
+    const now=performance.now(), gap=now-stWheelT; stWheelT=now;
+    // one step per gesture: trackpad/inertia streams count as one until they pause
+    if(gap<150 || now<stLock) return;
+    stLock=now+420; stGo(stTarget+dir);
+  },{passive:false});
+  addEventListener('touchstart',e=>{ stTouchY=e.touches[0].clientY; stTouchUsed=false; },{passive:true});
+  addEventListener('touchmove',e=>{
+    if(stTouchUsed){ if(e.cancelable) e.preventDefault(); return; } // rest of a swipe that already moved a step
+    if(stTouchY==null) return;
+    const dy=stTouchY-e.touches[0].clientY, dir=Math.sign(dy);
+    if(!dir||!stWants(dir)) return;
+    if(e.cancelable) e.preventDefault();
+    if(Math.abs(dy)>28){ stTouchUsed=true; stGo(stTarget+dir); }
+  },{passive:false});
+  addEventListener('touchend',()=>{ stTouchY=null; stTouchUsed=false; },{passive:true});
   function stSet(a){
     stActive=a;
     notes.forEach((n,i)=>{ n.classList.toggle('active',i===a); whenEls[i].textContent=i===a?'now':(i<a?'done ✓':'up next'); });
@@ -781,9 +817,9 @@ const STEPS = [
   }
   function stTick(now){
     const dt=Math.min(.032,(now-stLast)/1000); stLast=now;
-    const stGoal=stTarget+stNudge;
-    // spring: stiffness 210, damping 26 → quick, soft, almost no overshoot
-    stVel+=((stGoal-stCur)*210-stVel*26)*dt; stCur+=stVel*dt;
+    const stGoal=stTarget;
+    // spring: stiffness 120, damping 17 → smooth glide with a tiny settle
+    stVel+=((stGoal-stCur)*120-stVel*17)*dt; stCur+=stVel*dt;
     stDraw();
     if(Math.abs(stGoal-stCur)<.0005&&Math.abs(stVel)<.0005){ stCur=stGoal; stDraw(); stRaf=0; return; }
     stRaf=requestAnimationFrame(stTick);
