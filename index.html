@@ -544,7 +544,7 @@ section.t-row.t-card:nth-of-type(2){padding-top:28px;padding-bottom:40px}
     <div class="t-cta">
       <p>Liked it? Let's do this with every video.</p>
       <div class="btns">
-        <a href="#contact" class="btn btn-main btn-grad"><span>Contact me</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a href="https://www.instagram.com/vbeditor_/" target="_blank" rel="noopener" class="btn btn-main btn-grad"><span>Contact me</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
         <a href="#top" class="btn btn-ghost"><span>See my website</span></a>
       </div>
     </div>
@@ -893,7 +893,7 @@ const STEPS = [
     trial.hidden=true; document.documentElement.classList.remove('lock');
   }
   document.getElementById('trialClose').onclick=()=>{ closeTrial(); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} };
-  trial.querySelectorAll('.t-cta a').forEach(a=>a.addEventListener('click',closeTrial));
+  trial.querySelectorAll('.t-cta a[href^="#"]').forEach(a=>a.addEventListener('click',closeTrial));
   addEventListener('hashchange',openTrial);
   openTrial();
 
