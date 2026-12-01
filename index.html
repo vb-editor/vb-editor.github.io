@@ -576,14 +576,15 @@ const VIDEOS = [       // type: "long" or "short"
    Files can be local paths ("trials/john/before.mp4") or YouTube links. */
 const TRIALS = {
   "edsouza": {
+    lang: "pt",                    // "pt" = page labels in Portuguese; omit for English
     channel: "Ed Souza - Negócios High Ticket e IA",
     avatar: "trials/edsouza/avatar.jpg",
-    greeting: "Hi Ed! I re-edited one of your videos to show what we could build together.",
+    greeting: "Oi, Ed! Reeditei um dos seus vídeos para mostrar o que podemos construir juntos.",
     thumbBefore: "trials/edsouza/thumb-before.jpg",
     videoBefore: "trials/edsouza/video-before.mp4",
     thumbAfter: "trials/edsouza/thumb-after.jpg",
     videoAfter: "trials/edsouza/video-after.mp4",
-    message: "I've been following your channel and I like how you break down high ticket business and AI in a clear, direct way. I picked one of your videos and edited it my way, to show what we could do together.\n\nI tightened the pacing, built a stronger hook for the first seconds, added captions, b-roll and sound design, and made a new thumbnail. It's free, no strings attached."
+    message: "Qual desses dois vídeos prenderia mais a sua atenção?\n\nUm objetivo como faturar sete dígitos é uma grande história, e ela merece ser contada da melhor maneira possível.\n\nNesta edição, tratei o áudio para deixar sua voz limpa e clara, com todo o foco no que você está falando. Inseri um card da mentoria para transformar espectadores em leads e uma tag do seu Instagram, para que quem gostar do conteúdo possa te acompanhar de perto com facilidade. Também usei cortes dinâmicos para melhorar o ritmo e deixar o vídeo mais leve de assistir, do começo ao fim.\n\nSeria um prazer trabalhar com você. Gostou da edição? Me chama! 👋"
   },
   "demo": {
     channel: "Channel Name",
@@ -858,6 +859,15 @@ const STEPS = [
   function openTrial(){
     const h=location.hash, key=h.startsWith('#trial-')?h.slice(7):'', t=TRIALS[key];
     if(!t){ if(!trial.hidden) closeTrial(); return; }
+    const L=t.lang==='pt'
+      ?{lang:'pt-BR',for:'Desenvolvido para',b:'Antes',a:'Depois',cta:'Que tal fazer isso em todos os seus vídeos?',c:'Falar comigo',s:'Ver meu site',x:'Fechar e ver o site'}
+      :{lang:'en',for:'Developed for',b:'Before',a:'After',cta:"Liked it? Let's do this with every video.",c:'Contact me',s:'See my website',x:'Close and see the website'};
+    trial.lang=L.lang;
+    trial.querySelector('.t-for').textContent=L.for;
+    const lbl=trial.querySelectorAll('.t-row-lbl'); lbl[0].textContent=L.b; lbl[1].textContent=L.a;
+    trial.querySelector('.t-cta p').textContent=L.cta;
+    const cb=trial.querySelectorAll('.t-cta .btns a span'); cb[0].textContent=L.c; cb[1].textContent=L.s;
+    document.getElementById('trialClose').setAttribute('aria-label',L.x);
     document.getElementById('tName').textContent=t.channel||'';
     document.getElementById('tHi').textContent=t.greeting||'';
     const av=document.getElementById('tAv');
